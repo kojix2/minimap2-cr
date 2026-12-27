@@ -1,6 +1,8 @@
 name: minimap2
 version: 0.1.0
 
+description: Crystal bindings for minimap2 sequence alignment and indexing
+
 authors:
   - kojix2 <2xijok@gmail.com>
 

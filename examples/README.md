@@ -6,6 +6,7 @@ Run the commands below from the repository root.
 ## Command example
 
 ```sh
+crystal run ext/build.cr
 shards install
 mkdir -p bin
 crystal build examples/minimap2-cr.cr -o bin/minimap2-cr
@@ -43,7 +44,8 @@ If a matching native minimap2 executable is available, enable the additional
 compatibility specs (the reference clone used here is minimap2 v2.31):
 
 ```sh
-MINIMAP2_BIN=./minimap2/minimap2 crystal spec
+make -C ext/minimap2 minimap2 # add aarch64=1 on ARM64
+MINIMAP2_BIN=./ext/minimap2/minimap2 crystal spec
 ```
 
 The 130 comparisons cover ten presets (`map-ont`, `map-pb`, `map-hifi`, `sr`,

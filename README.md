@@ -3,7 +3,7 @@
 [![Test](https://github.com/kojix2/minimap2-cr/actions/workflows/test.yml/badge.svg)](https://github.com/kojix2/minimap2-cr/actions/workflows/test.yml)
 [![Lines of Code](https://img.shields.io/endpoint?url=https%3A%2F%2Ftokei.kojix2.net%2Fbadge%2Fgithub%2Fkojix2%2Fminimap2-cr%2Flines)](https://tokei.kojix2.net/github/kojix2/minimap2-cr)
 
-Crystal >= 1.19.1 bindings for [minimap2](https://github.com/lh3/minimap2).
+Crystal >= 1.19.1 bindings for [minimap2 2.31](https://github.com/lh3/minimap2/releases/tag/v2.31).
 Build/load reference indexes and map sequences with coordinates, MAPQ and CIGAR.
 
 ## Installation
@@ -17,6 +17,7 @@ On macOS, install Xcode Command Line Tools. Windows requires MSYS2 UCRT64 with
 dependencies:
   minimap2:
     github: kojix2/minimap2-cr
+    version: ~> 0.1.0
 ```
 
 Run `shards install`. The postinstall hook builds the minimap2 version pinned in
@@ -29,7 +30,8 @@ setting a shared-library search path is not required.
 require "minimap2"
 
 aligner = Minimap2::Aligner.new("reference.fa", preset: "map-ont", cigar: true)
-hits = aligner.map("ACGTACGTACGT", cs: true, md: true)
+query = File.read("query.txt").strip # one sequence without FASTA headers
+hits = aligner.map(query, cs: true, md: true)
 hits.each { |hit| puts "#{hit.target_name}:#{hit.target_start} MAPQ=#{hit.mapq}" }
 ```
 
@@ -48,12 +50,15 @@ See [examples](examples/README.md) for command-line examples and their validatio
 
 ## Development
 
+From a source checkout, build the native library before running the specs.
+
 ```sh
+crystal run ext/build.cr
 shards install
 crystal spec
 ameba src spec examples
 crystal tool format --check src spec examples
 ```
 
-To rebuild native code in a local checkout: `crystal run ext/build.cr`.
+For the full suite, build the native command and run the [comparison specs](examples/README.md#validation).
 License: [MIT](LICENSE).

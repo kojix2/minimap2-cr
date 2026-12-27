@@ -38,16 +38,8 @@ module Minimap2
     return if (idx.value.flag & LibMinimap2::IDX_NO_SEQ) != 0 || idx.value.s.null?
     return if start < 0 || start >= stop
 
-    # In minimap2 2.31, mm_idx_str inserts the name but leaves its ID
-    # uninitialized. For a single sequence we can check the name directly.
-    if idx.value.n_seq == 1
-      stored_name = idx.value.seq.value.name
-      return if stored_name.null? || String.new(stored_name) != name
-      rid = 0
-    else
-      rid = LibMinimap2.mm_idx_name2id(idx, name)
-      return if rid < 0 || rid >= idx.value.n_seq
-    end
+    rid = sequence_id(idx, name)
+    return unless rid
 
     seq_entry = idx.value.seq + rid
     seq_len = seq_entry.value.len.to_i
@@ -61,6 +53,19 @@ module Minimap2
     return if got <= 0
 
     decode_seq(buf, got)
+  end
+
+  private def self.sequence_id(idx : Pointer(LibMinimap2::MmIdxT), name : String) : Int32?
+    # In minimap2 2.31, mm_idx_str inserts the name but leaves its ID
+    # uninitialized. For a single sequence we can check the name directly.
+    if idx.value.n_seq == 1
+      stored_name = idx.value.seq.value.name
+      return if stored_name.null? || String.new(stored_name) != name
+      return 0
+    end
+
+    rid = LibMinimap2.mm_idx_name2id(idx, name)
+    rid if 0 <= rid < idx.value.n_seq
   end
 
   # Build an in-memory index from a single sequence.
