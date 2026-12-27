@@ -44,6 +44,8 @@ describe Minimap2 do
         Minimap2::LibMinimap2.mm_idx_index_name(idx)
         idx.value.n_seq.should eq(1)
         Minimap2.fetch_seq(idx, "N/A").should eq("ACGT" * 100)
+        Minimap2.fetch_seq(idx, "N/A", 1, 4).should eq("CGT")
+        Minimap2.fetch_seq(idx, "missing").should be_nil
       ensure
         Minimap2::LibMinimap2.mm_idx_destroy(idx)
       end

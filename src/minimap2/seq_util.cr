@@ -38,8 +38,16 @@ module Minimap2
     return if (idx.value.flag & LibMinimap2::IDX_NO_SEQ) != 0 || idx.value.s.null?
     return if start < 0 || start >= stop
 
-    rid = LibMinimap2.mm_idx_name2id(idx, name)
-    return if rid < 0
+    # In minimap2 2.31, mm_idx_str inserts the name but leaves its ID
+    # uninitialized. For a single sequence we can check the name directly.
+    if idx.value.n_seq == 1
+      stored_name = idx.value.seq.value.name
+      return if stored_name.null? || String.new(stored_name) != name
+      rid = 0
+    else
+      rid = LibMinimap2.mm_idx_name2id(idx, name)
+      return if rid < 0 || rid >= idx.value.n_seq
+    end
 
     seq_entry = idx.value.seq + rid
     seq_len = seq_entry.value.len.to_i
