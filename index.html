@@ -105,7 +105,7 @@
 </a>minimap2-cr</h1>
 <p><a href="https://github.com/kojix2/minimap2-cr/actions/workflows/test.yml"><img src="https://github.com/kojix2/minimap2-cr/actions/workflows/test.yml/badge.svg" alt="Test" /></a>
 <a href="https://tokei.kojix2.net/github/kojix2/minimap2-cr"><img src="https://img.shields.io/endpoint?url=https://tokei.kojix2.net/badge/github/kojix2/minimap2-cr/lines" alt="Lines of Code" /></a></p>
-<p>Crystal &gt;= 1.19.1 bindings for <a href="https://github.com/lh3/minimap2">minimap2</a>.
+<p>Crystal &gt;= 1.19.1 bindings for <a href="https://github.com/lh3/minimap2/releases/tag/v2.31">minimap2 2.31</a>.
 Build/load reference indexes and map sequences with coordinates, MAPQ and CIGAR.</p>
 <h2><a id="installation" class="anchor" href="#installation">
   <svg class="octicon-link" aria-hidden="true">
@@ -118,7 +118,8 @@ On macOS, install Xcode Command Line Tools. Windows requires MSYS2 UCRT64 with
 <code>MAKE=mingw32-make</code>; see <a href=".github/workflows/test.yml">CI setup</a> for packages.</p>
 <pre><code class="language-yaml">dependencies:
   minimap2:
-    github: kojix2/minimap2-cr</code></pre>
+    github: kojix2/minimap2-cr
+    version: ~&gt; 0.1.0</code></pre>
 <p>Run <code>shards install</code>. The postinstall hook builds the minimap2 version pinned in
 <a href="ext/build.cr">ext/build.cr</a>. Crystal links <code>ext/libminimap2.a</code> statically;
 setting a shared-library search path is not required.</p>
@@ -130,7 +131,8 @@ setting a shared-library search path is not required.</p>
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;minimap2&quot;</span>
 
 aligner <span class="o">=</span> <span class="t">Minimap2</span><span class="t">::</span><span class="t">Aligner</span>.new(<span class="s">&quot;reference.fa&quot;</span>, preset: <span class="s">&quot;map-ont&quot;</span>, cigar: <span class="n">true</span>)
-hits <span class="o">=</span> aligner.map(<span class="s">&quot;ACGTACGTACGT&quot;</span>, cs: <span class="n">true</span>, md: <span class="n">true</span>)
+query <span class="o">=</span> <span class="t">File</span>.read(<span class="s">&quot;query.txt&quot;</span>).strip <span class="c"># one sequence without FASTA headers</span>
+hits <span class="o">=</span> aligner.map(query, cs: <span class="n">true</span>, md: <span class="n">true</span>)
 hits.each { <span class="o">|</span>hit<span class="o">|</span> puts <span class="s">&quot;</span><span class="i">#{</span>hit.target_name<span class="i">}</span><span class="s">:</span><span class="i">#{</span>hit.target_start<span class="i">}</span><span class="s"> MAPQ=</span><span class="i">#{</span>hit.mapq<span class="i">}</span><span class="s">&quot;</span> }</code></pre>
 <p>Supply your own FASTA or minimap2 index. Coordinates are zero-based and half-open.
 <code>cs:</code>, <code>md:</code> and <code>ds:</code> request alignment tags and enable CIGAR generation for
@@ -148,11 +150,13 @@ For presets and detailed options, use <a href="src/minimap2/builder.cr">AlignerB
     <use href="#octicon-link"/>
   </svg>
 </a>Development</h2>
-<pre><code class="language-sh">shards install
+<p>From a source checkout, build the native library before running the specs.</p>
+<pre><code class="language-sh">crystal run ext/build.cr
+shards install
 crystal spec
 ameba src spec examples
 crystal tool format --check src spec examples</code></pre>
-<p>To rebuild native code in a local checkout: <code>crystal run ext/build.cr</code>.
+<p>For the full suite, build the native command and run the <a href="examples/README.md#validation">comparison specs</a>.
 License: <a href="LICENSE">MIT</a>.</p>
 </div>
 </body>
